@@ -8,7 +8,7 @@ export class HotelFoodOrderInteraction extends Interaction {
         ".add-to-cart-btn": {
             "t-on-click": (ev) => this.addToCart(ev)
         },
-         ".place-order-btn": {
+        ".place-order-btn": {
             "t-on-click": (ev) => this.createOrder(ev)
         },
     };
@@ -35,7 +35,7 @@ export class HotelFoodOrderInteraction extends Interaction {
         let food_id = foodCard.querySelector('#food_id').value
         let food_category = foodCard.querySelector('.food-category').innerText
         let food_path = foodCard.querySelector('.food-image')
-        let food_qty =1;
+        let food_qty = 1;
         let food_image = food_path.querySelector('img').src
         console.log(food_name, food_price, food_category, food_image);
 
@@ -82,23 +82,39 @@ export class HotelFoodOrderInteraction extends Interaction {
                                 </div>
                             </div>`;
         cart_page.innerHTML += TEMPLATE
-        console.log(cart_page)
+        // console.log(cart_page)
         const foodCart = document.querySelector('.cart-each-card');
         this.qty = foodCart.querySelector('.cart-item-qty')
-        console.log(this.qty.value)
+        // console.log(this.qty.value)
         // this.orderBtn = document.querySelector('.place-order-btn');
         this.addListener(this.qty, "change", (ev) =>
             this.onQtyChange(ev)
         );
     }
-    onQtyChange(ev){
-        console.log("change",this.qty.value)
+
+    onQtyChange(ev) {
+        console.log("change", this.qty.value)
     }
 
     createOrder(ev) {
         const cart_items = ev.currentTarget.closest('.food-cart')
-        console.log(cart_items)
-        console.log(cart_items.querySelector('.cart-item-name').innerText)
+        // console.log(cart_items)
+        const cart_cart_page = (cart_items.querySelector('.cart-page'))
+        // console.log(cart_items.querySelector('.cart-item-name').innerText)
+        // console.log(cart_cart_page)
+        // console.log(cart_cart_page.children.length)
+        // console.log("hyy", cart_cart_page.children[1]);
+
+        for (let index = 0; index < cart_cart_page.children.length; ++index) {
+           let cart_item = cart_cart_page.children[index];
+
+           console.log(cart_item.querySelector('.cart-item-name').innerText)
+           console.log(cart_item.querySelector('.cart-item-category').innerText)
+           console.log(cart_item.querySelector('.cart-item-price').innerText)
+           console.log(cart_item.querySelector('.cart-item-qty').innerText)
+        }
+
+
         // let data = {
         //         'check_in_date':this.checkInDate.value,
         //         'expected_days':this.expectedDate.value,
