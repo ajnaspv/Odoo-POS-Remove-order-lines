@@ -1,5 +1,5 @@
 import json
-from odoo import http
+from odoo import http, Command
 from odoo.http  import request
 from odoo.http.dispatcher import serialize_exception
 from odoo.http.stream import content_disposition
@@ -7,12 +7,11 @@ from odoo.tools import html_escape
 
 class WebsiteHotelBookingForm(http.Controller):
 
-    @http.route(['/website/hotelbooking/success'], type='http', auth="public", website=True)
-    def booking_success(self, **kw):
-        return request.render('hotel_website.hotel_success_form_template')
-
     @http.route('/dynamic_select/options', type='jsonrpc', auth='public')
     def get_options(self, facility_id=None, room_type_id=None):
+        """Select Rooms by Facility ID and Room Type
+        Filter rooms by Facility ID and Room Type
+        Return matching rooms."""
         domain = [('state', '=', 'available')]
         if room_type_id:
             domain.append(('bed_type', '=', room_type_id))
@@ -27,7 +26,9 @@ class WebsiteHotelBookingForm(http.Controller):
         ]
 
     @http.route(['/website/hotelbooking/create'],  type='jsonrpc', auth='public', website=True)
-    def create_customer(self, data):
+    def create_booking(self, data):
+        """Create accommodation booking
+        Fetch data from user form and create booking."""
         facility_ids = data['facility_ids']
         facility_ids = list(map(int, facility_ids)) if facility_ids else []
         request.env['hotel.accommodation'].sudo().create({
@@ -39,9 +40,20 @@ class WebsiteHotelBookingForm(http.Controller):
             'state': 'draft',
         })
 
-class WebsiteRooms(http.Controller):
+    @http.route(
+        ['/website/hotelbooking/success'], type='http',auth="public",website=True
+    )
+    def booking_success(self, **kw):
+        """Booking success page.
+        Return booking success page after form submission."""
+        return request.render('hotel_website.hotel_success_form_template')
+
+class HotelRooms(http.Controller):
     @http.route('/get_hotel_rooms',type='jsonrpc', auth='public', website=True)
     def get_hotel_rooms(self):
+        """Get hotel rooms
+        Fetch hotel rooms from backend
+        return the room details."""
         result = request.env['hotel.rooms'].sudo().search_read(fields=['room_number', 'rent', 'image', 'id', 'facilities_id','bed_type'])
         for room in result:
             facility_ids = request.env['hotel.rooms.facilities'].sudo().browse(room['facilities_id'])
@@ -51,9 +63,12 @@ class WebsiteRooms(http.Controller):
            }
         return values
 
-class WebsiteRooms(http.Controller):
+class HotelGalleryImages(http.Controller):
     @http.route('/get_carousel_images',type='jsonrpc', auth='public', website=True)
     def get_carousel_images(self):
+        """Get carousel images
+        Fetch carousel images from backend
+        return the images."""
         result = request.env['hotel.gallery.images'].sudo().search_read(fields=['sequence', 'image']
         )
         values = {
@@ -64,8 +79,55 @@ class WebsiteRooms(http.Controller):
 class WebsiteFoodOrder(http.Controller):
 
     @http.route(['/my/website/hotel/food/order'], type='http', auth="public", website=True)
-    def hotel_food_order(self, **kw):
+    def get_food_items(self, **kw):
+        """Get food items
+        get food items from backend
+        return the food items."""
         result = request.env['hotel.foods'].sudo().search([])
-        print(result)
         return request.render('hotel_website.hotel_website_food_order',{'values': result})
 
+    @http.route(['/website/hotel/food/order/confirm'],type='jsonrpc',auth='public',website=True)
+    def food_order(self, data):
+        """Confirm food order
+        Get food order items from user cart
+        create the food order in backend."""
+        print(data)
+        accommodation_id = request.env['hotel.accommodation'].sudo().search([
+            ('state', '=', 'check_in'),
+            ('guest_id', '=', request.env.user.partner_id.id)
+        ])
+        # booking_reference = accommodation_id.booking_reference
+        food_ids =[]
+        category_ids = []
+        order_line_ids = []
+        for food in data:
+            food_ids.append(int(food['food_id']))
+            category_ids.append(int(food['food_category_id']))
+        #     order_line_ids.append({
+        #         'food_item_id': food['food_id'],
+        #         'food_qty': food['food_qty'],
+        #         # 'order_id': self.id,
+        #         'price': food['food_price'],
+        #         'order_room_id': accommodation_id.room_id.id,
+        #         'food_order_reference': self.env.context.get('food_order_reference'),
+        #         })
+        #
+        # print(order_line_ids)
+
+        request.env['hotel.food.orders'].sudo().create({
+            'accommodation_id' : accommodation_id,
+            'guest_name': request.env.user.partner_id.name,
+            'food_ids': food_ids,
+            # 'order_line_ids': [Command.create(vals) for vals in order_line_ids],
+            'category_ids': category_ids,
+        })
+
+
+
+    @http.route(
+        ['/website/hotel/food/order/success'],type='http',auth="public",website=True
+    )
+    def food_order_success(self, **kw):
+        """Food order success page.
+        Return food order success page after food order."""
+        return request.render('hotel_website.food_order_success_form_template')

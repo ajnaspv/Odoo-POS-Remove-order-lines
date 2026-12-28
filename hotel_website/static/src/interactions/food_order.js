@@ -34,18 +34,13 @@ export class HotelFoodOrderInteraction extends Interaction {
         let food_price = foodCard.querySelector('.food-price').innerText
         let food_id = foodCard.querySelector('#food_id').value
         let food_category = foodCard.querySelector('.food-category').innerText
+        let food_category_id = foodCard.querySelector('.food-category').getAttribute('name')
         let food_path = foodCard.querySelector('.food-image')
         let food_qty = 1;
         let food_image = food_path.querySelector('img').src
         console.log(food_name, food_price, food_category, food_image);
 
-
         const cart_page = document.querySelector('.cart-page')
-        // foodCart.querySelector('.cart-item-name').innerText = food_name
-        // foodCart.querySelector('.cart-item-price').innerText = '$'+food_price
-        // foodCart.querySelector('.cart-item-category').innerText = food_category
-        // foodCart.querySelector('.cart-item-image').src = food_image
-        // foodCart.querySelector('.cart-item-category').value
 
         let TEMPLATE = `<div class="card rounded-3 mb-4 cart-each-card" id="${food_id}">
                                 <div class="card-body p-4">
@@ -60,6 +55,10 @@ export class HotelFoodOrderInteraction extends Interaction {
                                             <p>
                                                 <span class="text-muted cart-item-category">${food_category}</span>
                                             </p>
+                                            <p hidden="true">
+                                                <span class="text-muted cart-item-category-id">${food_category_id}</span>
+                                            </p>
+                                        
                                         </div>
                                          <div class="col-md-3 col-lg-3 col-xl-2 d-flex">
 <!--                                            <button data-mdb-button-init data-mdb-ripple-init class="btn btn-link px-2"-->
@@ -69,6 +68,9 @@ export class HotelFoodOrderInteraction extends Interaction {
                             
                                             <input id="form1" min="0" name="quantity" value=${food_qty} type="number"
                                               class="form-control form-control-sm cart-item-qty" />
+                                              
+                                            <input value=${food_id} type="hidden"
+                                              class="form-control form-control-sm cart-item-id" />
                             
 <!--                                            <button data-mdb-button-init data-mdb-ripple-init class="btn btn-link px-2"-->
 <!--                                              onclick="this.parentNode.querySelector('input[type=number]').stepUp()">-->
@@ -82,18 +84,21 @@ export class HotelFoodOrderInteraction extends Interaction {
                                 </div>
                             </div>`;
         cart_page.innerHTML += TEMPLATE
+        this.cartForm = document.querySelector('.cart_form')
+        console.log(document.querySelector('.food-cart'))
+        console.log(this.cartForm)
         // console.log(cart_page)
         const foodCart = document.querySelector('.cart-each-card');
         this.qty = foodCart.querySelector('.cart-item-qty')
         // console.log(this.qty.value)
         // this.orderBtn = document.querySelector('.place-order-btn');
-        this.addListener(this.qty, "change", (ev) =>
+        this.addListener(foodCart, "change", (ev) =>
             this.onQtyChange(ev)
         );
     }
 
     onQtyChange(ev) {
-        console.log("change", this.qty.value)
+        console.log("change")
     }
 
     createOrder(ev) {
@@ -104,28 +109,28 @@ export class HotelFoodOrderInteraction extends Interaction {
         // console.log(cart_cart_page)
         // console.log(cart_cart_page.children.length)
         // console.log("hyy", cart_cart_page.children[1]);
-
+        const cart_items_list = []
         for (let index = 0; index < cart_cart_page.children.length; ++index) {
-           let cart_item = cart_cart_page.children[index];
+            let cart_item = cart_cart_page.children[index];
 
-           console.log(cart_item.querySelector('.cart-item-name').innerText)
-           console.log(cart_item.querySelector('.cart-item-category').innerText)
-           console.log(cart_item.querySelector('.cart-item-price').innerText)
-           console.log(cart_item.querySelector('.cart-item-qty').innerText)
+            // console.log(cart_item.querySelector('.cart-item-name').innerText)
+            // console.log(cart_item.querySelector('.cart-item-category').innerText)
+            // console.log(cart_item.querySelector('.cart-item-price').innerText)
+            // console.log(cart_item.querySelector('.cart-item-qty').value)
+            cart_items_list.push({
+                food_name: cart_item.querySelector('.cart-item-name').innerText,
+                food_id: cart_item.querySelector('.cart-item-id').value,
+                food_category_id: cart_item.querySelector('.cart-item-category-id').innerText,
+                food_price: cart_item.querySelector('.cart-item-price').innerText,
+                food_qty : cart_item.querySelector('.cart-item-qty').value,
+            });
         }
+        rpc("/website/hotel/food/order/confirm", {
+                    data: cart_items_list,
+                })
 
+        window.location.href = '/website/hotel/food/order/success';
 
-        // let data = {
-        //         'check_in_date':this.checkInDate.value,
-        //         'expected_days':this.expectedDate.value,
-        //         'bed_type':this.roomType.value,
-        //         'facility_ids':this.facility.value,
-        //     };
-        //     console.log(data)
-        //     rpc("/website/hotelbooking/create", {
-        //             data: data,
-        //         })
-        //     window.location.href = '/website/hotelbooking/success';
         console.log("Submitted")
     }
 
