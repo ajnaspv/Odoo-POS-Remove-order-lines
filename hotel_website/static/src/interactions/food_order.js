@@ -40,6 +40,7 @@ export class HotelFoodOrderInteraction extends Interaction {
         let food_image = food_path.querySelector('img').src
         console.log(food_name, food_price, food_category, food_image);
 
+
         const cart_page = document.querySelector('.cart-page')
 
         let TEMPLATE = `<div class="card rounded-3 mb-4 cart-each-card" id="${food_id}">
@@ -78,15 +79,13 @@ export class HotelFoodOrderInteraction extends Interaction {
 <!--                                            +</button>-->
                                           </div>
                                         <div class="col-md-3 col-lg-2 col-xl-2 offset-lg-1">
-                                            <h5 class="mb-0 cart-item-price">$ ${food_price}</h5>
+                                            <h5 class="mb-0 cart-item-price">${food_price}</h5>
                                         </div>
                                     </div>
                                 </div>
                             </div>`;
+
         cart_page.innerHTML += TEMPLATE
-        this.cartForm = document.querySelector('.cart_form')
-        console.log(document.querySelector('.food-cart'))
-        console.log(this.cartForm)
         // console.log(cart_page)
         const foodCart = document.querySelector('.cart-each-card');
         this.qty = foodCart.querySelector('.cart-item-qty')

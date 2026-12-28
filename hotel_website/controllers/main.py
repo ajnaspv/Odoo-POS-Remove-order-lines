@@ -100,29 +100,29 @@ class WebsiteFoodOrder(http.Controller):
         food_ids =[]
         category_ids = []
         order_line_ids = []
+        food_order = request.env['hotel.food.orders'].sudo().create({
+            'accommodation_id': accommodation_id,
+            'guest_name': request.env.user.partner_id.name,
+        })
+        print(food_order)
         for food in data:
             food_ids.append(int(food['food_id']))
             category_ids.append(int(food['food_category_id']))
-        #     order_line_ids.append({
-        #         'food_item_id': food['food_id'],
-        #         'food_qty': food['food_qty'],
-        #         # 'order_id': self.id,
-        #         'price': food['food_price'],
-        #         'order_room_id': accommodation_id.room_id.id,
-        #         'food_order_reference': self.env.context.get('food_order_reference'),
-        #         })
-        #
-        # print(order_line_ids)
+            order_line_ids.append({
+                'food_item_id': int(food['food_id']),
+                'food_qty': food['food_qty'],
+                'order_id': food_order.id,
+                'price': food['food_price'],
+                'order_room_id': accommodation_id.room_id.id,
+                'food_order_reference': food_order.food_order_reference,
+                })
 
-        request.env['hotel.food.orders'].sudo().create({
-            'accommodation_id' : accommodation_id,
-            'guest_name': request.env.user.partner_id.name,
+        food_order.write({
             'food_ids': food_ids,
-            # 'order_line_ids': [Command.create(vals) for vals in order_line_ids],
-            'category_ids': category_ids,
+            'order_line_ids': [Command.create(vals) for vals in order_line_ids],
+            'category_ids': category_ids if category_ids else [],
         })
-
-
+        print(food_order)
 
     @http.route(
         ['/website/hotel/food/order/success'],type='http',auth="public",website=True
