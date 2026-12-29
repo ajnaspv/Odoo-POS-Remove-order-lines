@@ -14,7 +14,7 @@ export class HotelFoodOrderInteraction extends Interaction {
     };
 
     setup() {
-
+        this.placeOrderBtn = document.querySelector('.place-order-btn')
     }
 
     // async willStart() {
@@ -25,16 +25,13 @@ export class HotelFoodOrderInteraction extends Interaction {
     //     }
     // }
     start() {
-        this.addListener(this.el,"change",(ev) =>
-        {
-            // if(ev.target.classList.contains('cart-item-qty')) {
-                this.onQtyChange(ev)
-            // }
+        this.addListener(this.el, "change", (ev) => {
+            this.onQtyChange(ev)
         });
+
     }
+
     addToCart(ev) {
-        // console.log("ok")
-        // console.log(this)
         const foodCard = ev.currentTarget.closest('.food-card')
         let food_name = foodCard.querySelector('.food-name').innerText
         let food_price = foodCard.querySelector('.food-price').innerText
@@ -44,7 +41,6 @@ export class HotelFoodOrderInteraction extends Interaction {
         let food_path = foodCard.querySelector('.food-image')
         let food_qty = 1;
         let food_image = food_path.querySelector('img').src
-        console.log(food_name, food_price, food_category, food_image);
 
 
         const cart_page = document.querySelector('.cart-page')
@@ -84,24 +80,46 @@ export class HotelFoodOrderInteraction extends Interaction {
 <!--                                              <i class="fas fa-plus"></i>-->
 <!--                                            +</button>-->
                                           </div>
+                                          
                                         <div class="col-md-3 col-lg-2 col-xl-2 offset-lg-1">
-                                            <h5 class="mb-0 cart-item-price">${food_price}</h5>
+                                            <h5 hidden="true" class="mb-0 cart-item-std-price">${food_price}</h5>
+                                            <b>
+                                            $ <span class="mb-0 cart-item-price">${food_price}</span>
+                                            </b>
                                         </div>
+                                        
                                     </div>
                                 </div>
                             </div>`;
 
-        cart_page.innerHTML += TEMPLATE
-        // console.log(cart_page)
-        // console.log(this.qty.value)
-        // this.orderBtn = document.querySelector('.place-order-btn');
+        if (cart_page.children.length > 0) {
+            for (let j = 0; j < cart_page.children.length; ++j) {
+                let cart_item = cart_page.children[j];
+                let existing_food_id = cart_item.querySelector('.cart-item-id').value
+                if (existing_food_id == food_id) {
+                    let update_food_qty = Number(cart_item.querySelector('.cart-item-qty').value) + 1
+                    let update_food_price = (Number(cart_item.querySelector('.cart-item-std-price').innerText)) * update_food_qty
+                    console.log(update_food_price)
+                    cart_item.querySelector('.cart-item-qty').value = update_food_qty
+                    cart_item.querySelector('.cart-item-price').innerText = update_food_price.toFixed(1)
+                    TEMPLATE = ``
+                }
+            }
+        }
+        cart_page.insertAdjacentHTML("beforeend", TEMPLATE);
+        this.placeOrderBtn.hidden = false;
     }
 
     onQtyChange(ev) {
-        console.log("change")
-        const cartitem = ev.currentTarget.closest('.cart-each-card')
-        let food_name = cartitem.querySelector('.cart-item-name').innerText
-        console.log(cartitem)
+        const cartitem = ev.target.closest('.cart-each-card')
+        let food_qty = cartitem.querySelector('.cart-item-qty').value
+        if (food_qty < 1) {
+            food_qty = 1
+            cartitem.querySelector('.cart-item-qty').value = 1
+        }
+        let std_price = cartitem.querySelector('.cart-item-std-price').innerText
+        let total_price = (food_qty * std_price).toFixed(1)
+        cartitem.querySelector('.cart-item-price').innerText = total_price
     }
 
     createOrder(ev) {
@@ -115,16 +133,13 @@ export class HotelFoodOrderInteraction extends Interaction {
                 food_id: cart_item.querySelector('.cart-item-id').value,
                 food_category_id: cart_item.querySelector('.cart-item-category-id').innerText,
                 food_price: cart_item.querySelector('.cart-item-price').innerText,
-                food_qty : cart_item.querySelector('.cart-item-qty').value,
+                food_qty: cart_item.querySelector('.cart-item-qty').value,
             });
         }
         rpc("/website/hotel/food/order/confirm", {
-                    data: cart_items_list,
-                })
-
+            data: cart_items_list,
+        })
         window.location.href = '/website/hotel/food/order/success';
-
-        console.log("Submitted")
     }
 
     // destroy() {

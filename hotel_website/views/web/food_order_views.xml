@@ -53,7 +53,7 @@
                             <div class="col-10 cart-page">
 
                             </div>
-                            <button class="btn btn-primary w-25 place-order-btn">Place Order</button>
+                            <button class="btn btn-primary w-25 place-order-btn" hidden="true">Place Order</button>
                         </div>
                     </div>
                 </section>

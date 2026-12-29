@@ -11,6 +11,7 @@
         'views/snippets/dynamic_snippet.xml',
         'data/data_food_order_portel_menu.xml',
         'views/web/food_order_views.xml',
+        'views/web/website_food_orders_list_views.xml',
     ],
     'assets': {
         'web.assets_frontend': [

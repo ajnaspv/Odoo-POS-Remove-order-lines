@@ -78,6 +78,8 @@ class HotelGalleryImages(http.Controller):
 
 class WebsiteFoodOrder(http.Controller):
 
+    booking_id=''
+
     @http.route(['/my/website/hotel/food/order'], type='http', auth="public", website=True)
     def get_food_items(self, **kw):
         """Get food items
@@ -91,12 +93,12 @@ class WebsiteFoodOrder(http.Controller):
         """Confirm food order
         Get food order items from user cart
         create the food order in backend."""
-        print(data)
         accommodation_id = request.env['hotel.accommodation'].sudo().search([
             ('state', '=', 'check_in'),
             ('guest_id', '=', request.env.user.partner_id.id)
         ])
         # booking_reference = accommodation_id.booking_reference
+        self.booking_id = ''
         food_ids =[]
         category_ids = []
         order_line_ids = []
@@ -104,7 +106,7 @@ class WebsiteFoodOrder(http.Controller):
             'accommodation_id': accommodation_id,
             'guest_name': request.env.user.partner_id.name,
         })
-        print(food_order)
+        self.booking_id = food_order.food_order_reference
         for food in data:
             food_ids.append(int(food['food_id']))
             category_ids.append(int(food['food_category_id']))
@@ -116,18 +118,34 @@ class WebsiteFoodOrder(http.Controller):
                 'order_room_id': accommodation_id.room_id.id,
                 'food_order_reference': food_order.food_order_reference,
                 })
-
         food_order.write({
             'food_ids': food_ids,
             'order_line_ids': [Command.create(vals) for vals in order_line_ids],
             'category_ids': category_ids if category_ids else [],
         })
-        print(food_order)
+        print("calling...")
+        self.food_order_success()
 
     @http.route(
-        ['/website/hotel/food/order/success'],type='http',auth="public",website=True
-    )
+        ['/website/hotel/food/order/success'],type='http',auth="public",website=True)
     def food_order_success(self, **kw):
         """Food order success page.
         Return food order success page after food order."""
-        return request.render('hotel_website.food_order_success_form_template')
+        # return request.render('hotel_website.food_order_success_form_template')
+        result = request.env['hotel.food.order.lines'].sudo().search([('food_order_reference','in',self.booking_id)])
+        print(result)
+        # return request.render(
+        #     'hotel_website.portal_food_orders_views',
+        #     {'values': result}
+        # )
+
+    @http.route(['/my/website/hotel/view/food/orders'],type='http',auth="public",website=True)
+    def view_food_orders(self, **kw):
+        """View Your food orders
+        Fetch food orders from backend"""
+        result = request.env['hotel.food.order.lines'].sudo().search([])
+        return request.render('hotel_website.portal_food_orders_views',{'values': result})
+
+
+
+
