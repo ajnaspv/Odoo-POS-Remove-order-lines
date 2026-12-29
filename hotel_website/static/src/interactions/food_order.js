@@ -14,6 +14,7 @@ export class HotelFoodOrderInteraction extends Interaction {
     };
 
     setup() {
+
     }
 
     // async willStart() {
@@ -23,9 +24,14 @@ export class HotelFoodOrderInteraction extends Interaction {
     //         this.todos = JSON.parse(saved);
     //     }
     // }
-    // start() {
-    //     this.renderTodos();
-    // }
+    start() {
+        this.addListener(this.el,"change",(ev) =>
+        {
+            // if(ev.target.classList.contains('cart-item-qty')) {
+                this.onQtyChange(ev)
+            // }
+        });
+    }
     addToCart(ev) {
         // console.log("ok")
         // console.log(this)
@@ -87,35 +93,23 @@ export class HotelFoodOrderInteraction extends Interaction {
 
         cart_page.innerHTML += TEMPLATE
         // console.log(cart_page)
-        const foodCart = document.querySelector('.cart-each-card');
-        this.qty = foodCart.querySelector('.cart-item-qty')
         // console.log(this.qty.value)
         // this.orderBtn = document.querySelector('.place-order-btn');
-        this.addListener(foodCart, "change", (ev) =>
-            this.onQtyChange(ev)
-        );
     }
 
     onQtyChange(ev) {
         console.log("change")
+        const cartitem = ev.currentTarget.closest('.cart-each-card')
+        let food_name = cartitem.querySelector('.cart-item-name').innerText
+        console.log(cartitem)
     }
 
     createOrder(ev) {
         const cart_items = ev.currentTarget.closest('.food-cart')
-        // console.log(cart_items)
         const cart_cart_page = (cart_items.querySelector('.cart-page'))
-        // console.log(cart_items.querySelector('.cart-item-name').innerText)
-        // console.log(cart_cart_page)
-        // console.log(cart_cart_page.children.length)
-        // console.log("hyy", cart_cart_page.children[1]);
         const cart_items_list = []
         for (let index = 0; index < cart_cart_page.children.length; ++index) {
             let cart_item = cart_cart_page.children[index];
-
-            // console.log(cart_item.querySelector('.cart-item-name').innerText)
-            // console.log(cart_item.querySelector('.cart-item-category').innerText)
-            // console.log(cart_item.querySelector('.cart-item-price').innerText)
-            // console.log(cart_item.querySelector('.cart-item-qty').value)
             cart_items_list.push({
                 food_name: cart_item.querySelector('.cart-item-name').innerText,
                 food_id: cart_item.querySelector('.cart-item-id').value,
