@@ -16,16 +16,6 @@ export class HotelBookingInteraction extends Interaction {
         this.expectedDate = document.querySelector('input[name="expected_days"]');
         this.errorMsg = document.querySelector('#error_msg');
     }
-    // async willStart() {
-    //     // Load saved todos from localStorage (or server)
-    //     const saved = localStorage.getItem("todos");
-    //     if (saved) {
-    //         this.todos = JSON.parse(saved);
-    //     }
-    // }
-    // start() {
-    //     this.renderTodos();
-    // }
     createBooking(ev) {
         this.errorMsg.hidden = true;
         if (this.checkInDate.value == ""){
@@ -45,8 +35,5 @@ export class HotelBookingInteraction extends Interaction {
             window.location.href = '/website/hotelbooking/success';
         }
     }
-    // destroy() {
-    //     this.saveTodos();
-    // }
 }
 registry.category("public.interactions").add("hotel_website.hotel_booking", HotelBookingInteraction);

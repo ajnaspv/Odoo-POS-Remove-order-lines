@@ -1,15 +1,11 @@
-import json
 from odoo import http, Command
 from odoo.http  import request
-from odoo.http.dispatcher import serialize_exception
-from odoo.http.stream import content_disposition
-from odoo.tools import html_escape
 
 class WebsiteHotelBookingForm(http.Controller):
-
     @http.route('/dynamic_select/options', type='jsonrpc', auth='public')
     def get_options(self, facility_id=None, room_type_id=None):
-        """Select Rooms by Facility ID and Room Type
+        """This function is used for reference purpose only. Not using for this project.
+        Select Rooms by Facility ID and Room Type
         Filter rooms by Facility ID and Room Type
         Return matching rooms."""
         domain = [('state', '=', 'available')]
@@ -77,9 +73,7 @@ class HotelGalleryImages(http.Controller):
         return values
 
 class WebsiteFoodOrder(http.Controller):
-
     booking_id=''
-
     @http.route(['/my/website/hotel/food/order'], type='http', auth="public", website=True)
     def get_food_items(self, **kw):
         """Get food items
@@ -123,11 +117,9 @@ class WebsiteFoodOrder(http.Controller):
             'order_line_ids': [Command.create(vals) for vals in order_line_ids],
             'category_ids': category_ids if category_ids else [],
         })
-        print("calling...")
         result = request.env['hotel.food.order.lines'].sudo().search([
             ('food_order_reference', 'in', self.booking_id)
         ])
-        print(result)
         return result
 
     @http.route(
@@ -136,8 +128,7 @@ class WebsiteFoodOrder(http.Controller):
         """Food order success page.
         Return food order success page after food order."""
         # return request.render('hotel_website.food_order_success_form_template')
-        result = request.env['hotel.food.order.lines'].sudo().search([('food_order_reference','in',self.booking_id)])
-        print(result)
+        result = request.env['hotel.food.orders'].sudo().search([('food_order_reference','in',self.booking_id)])
         return request.render(
             'hotel_website.portal_food_orders_views',
             {'values': result}
@@ -146,7 +137,23 @@ class WebsiteFoodOrder(http.Controller):
     @http.route(['/my/website/hotel/view/food/orders'],type='http',auth="public",website=True)
     def view_food_orders(self, **kw):
         """View Your food orders
-        Fetch food orders from backend"""
+        Fetch food orders from backend
+        Return food orders"""
         guest_name = request.env.user.partner_id.name
         result = request.env['hotel.food.orders'].sudo().search([('guest_name','in',guest_name)])
-        return request.render('hotel_website.portal_food_orders_views',{'values': result})
+        return request.render('hotel_website.portal_food_orders_views',{'values': result,'page_name': 'hotel_food_orders'})
+
+    @http.route(['/my/website/hotel/view/food/order/lines'],type='http',auth="public",website=True)
+    def view_food_order_lines(self,food_order, **kw):
+        """View Your food order Lines
+        Fetch food order lines from backend
+        Return food order lines"""
+        result = request.env['hotel.food.order.lines'].sudo().search([
+            ('food_order_reference','in',food_order),
+        ])
+        return request.render(
+            'hotel_website.portal_food_order_lines_views',
+            {'values': result,
+            'page_name': 'food_order_lines',
+            'food_order_reference': food_order}
+        )

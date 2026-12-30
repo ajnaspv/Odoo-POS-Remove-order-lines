@@ -1,7 +1,6 @@
 import {Interaction} from "@web/public/interaction";
 import {registry} from "@web/core/registry";
 import {rpc} from "@web/core/network/rpc";
-import {renderToElement} from "@web/core/utils/render";
 
 
 export class HotelFoodOrderInteraction extends Interaction {
@@ -19,13 +18,6 @@ export class HotelFoodOrderInteraction extends Interaction {
         this.placeOrderBtn = document.querySelector('.place-order-btn')
     }
 
-    // async willStart() {
-    //     // Load saved todos from localStorage (or server)
-    //     const saved = localStorage.getItem("todos");
-    //     if (saved) {
-    //         this.todos = JSON.parse(saved);
-    //     }
-    // }
     start() {
         this.addListener(this.el, "change", (ev) => {
             this.onQtyChange(ev)
@@ -66,21 +58,11 @@ export class HotelFoodOrderInteraction extends Interaction {
                                         
                                         </div>
                                          <div class="col-md-3 col-lg-3 col-xl-2 d-flex">
-<!--                                            <button data-mdb-button-init data-mdb-ripple-init class="btn btn-link px-2"-->
-<!--                                              onclick="this.parentNode.querySelector('input[type=number]').stepDown()">-->
-<!--                                              <i class="fas fa-minus"></i>-->
-<!--                                            -</button>-->
-                            
                                             <input id="form1" min="0" name="quantity" value=${food_qty} type="number"
                                               class="form-control form-control-sm cart-item-qty" />
                                               
                                             <input value=${food_id} type="hidden"
                                               class="form-control form-control-sm cart-item-id" />
-                            
-<!--                                            <button data-mdb-button-init data-mdb-ripple-init class="btn btn-link px-2"-->
-<!--                                              onclick="this.parentNode.querySelector('input[type=number]').stepUp()">-->
-<!--                                              <i class="fas fa-plus"></i>-->
-<!--                                            +</button>-->
                                           </div>
                                           
                                         <div class="col-md-3 col-lg-2 col-xl-2 offset-lg-1">
@@ -138,18 +120,11 @@ export class HotelFoodOrderInteraction extends Interaction {
                 food_qty: cart_item.querySelector('.cart-item-qty').value,
             });
         }
-        // this.output = rpc("/website/hotel/food/order/confirm", {
-        //     data: cart_items_list,
-        // })
         this.result = await this.waitFor(
             rpc("/website/hotel/food/order/confirm", {data: cart_items_list,})
         )
         window.location.href = '/website/hotel/food/order/success?values=this.result';
     }
-
-    // destroy() {
-    //     this.saveTodos();
-    // }
 }
 
 registry.category("public.interactions").add("hotel_website.food_order", HotelFoodOrderInteraction);

@@ -19,7 +19,7 @@
                 <t t-foreach="values" t-as="record">
                     <tr>
                         <td class='text-left'>
-                            <a href="#">
+                            <a t-att-href="'/my/website/hotel/view/food/order/lines/?food_order='+record.food_order_reference">
                                 <span t-field="record.food_order_reference"/>
                             </a>
                         </td>
