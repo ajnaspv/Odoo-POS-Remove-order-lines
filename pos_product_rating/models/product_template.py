@@ -19,3 +19,13 @@ class ProductTemplate(models.Model):
         data = super()._load_pos_data_fields(config_id)
         data += ['rating']
         return data
+
+class ProductProduct(models.Model):
+    _inherit = 'product.product'
+
+    rating = fields.Selection(related='product_tmpl_id.rating', string='Rating')
+    @api.model
+    def _load_pos_data_fields(self, config_id):
+        data = super()._load_pos_data_fields(config_id)
+        data += ['rating']
+        return data

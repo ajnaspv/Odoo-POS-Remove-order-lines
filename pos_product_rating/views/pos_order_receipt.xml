@@ -2,7 +2,9 @@
 <odoo>
     <template id="pos_product_rating.OrderReceipt" inherit_id="point_of_sale.pos_orderline_receipt_information">
         <xpath expr="//div[@name='extra-info']" position="after">
-            <span>Product Rating: 5&#9733;</span>
+            <t t-foreach="Array.from({length:line.product_data['rating']})" t-as="star">
+                <span t-out="'&#9733;'"></span>
+            </t>
         </xpath>
     </template>
 </odoo>
