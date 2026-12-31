@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="pos_product_rating.OrderReceipt" inherit_id="point_of_sale.pos_orderline_receipt_information">
+        <xpath expr="//div[@name='extra-info']" position="after">
+            <span>Product Rating: 5&#9733;</span>
+        </xpath>
+    </template>
+</odoo>
