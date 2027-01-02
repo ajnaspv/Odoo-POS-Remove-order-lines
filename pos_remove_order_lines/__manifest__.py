@@ -8,9 +8,10 @@
     #     'views/product_template_product_form.xml',
     #     'views/pos_order_receipt.xml',
     # ],
-    # 'assets': {
-    #     'point_of_sale._assets_pos': [
-    #         'pos_product_rating/static/src/xml/pos_product_card.xml',
-    #     ],
-    # },
+    'assets': {
+        'point_of_sale._assets_pos': [
+            'pos_remove_order_lines/static/src/xml/pos_order_line.xml',
+            'pos_remove_order_lines/static/src/js/orderline.js',
+        ],
+    },
 }
