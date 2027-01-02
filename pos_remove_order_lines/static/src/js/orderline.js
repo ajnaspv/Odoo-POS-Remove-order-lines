@@ -4,7 +4,7 @@ import { patch } from "@web/core/utils/patch";
 
 patch(Orderline.prototype, {
     clearCartItem() {
-        console.log("Clear 1 Line")
+        // console.log("Clear 1 Line")
         console.log(this.line.order_id)
         // this.line.order_id.removeOrderline(this.line)
     },
@@ -13,6 +13,6 @@ patch(Orderline.prototype, {
 patch(ControlButtons.prototype, {
     clearALlItems() {
         console.log("Clear All")
-        console.log(this)
+        console.log(this.currentOrder.getOrderlines())
     },
 });
